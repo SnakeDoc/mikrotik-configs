@@ -67,8 +67,17 @@
 # Bridge
 #######################################
 
-# CYA - VLAN filtering enabled later
-/interface bridge add name="br1" vlan-filtering=no
+# One VLAN-aware bridge, hardware-offloaded on this switch chip.
+# Filtering is turned on as the last step of this file.
+#
+# protocol-mode=none: no RSTP on purpose. The ONT on ether1-wan learns one MAC
+# per port, and RSTP hellos (sent on every bridge port, sourced from the switch)
+# win that race after a reboot - the ISP then binds to the switch's MAC and
+# drops the CCR2004's DHCP requests. With RSTP off, the switch transmits
+# nothing on ether1-wan, so the only MAC the ONT ever sees is the CCR2004's.
+# Cost: no loop protection on this switch. Do not re-enable without moving
+# the WAN off this bridge.
+/interface bridge add name="br1" vlan-filtering=no protocol-mode=none
 
 #######################################
 # Trunk Ports
